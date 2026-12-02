@@ -1,0 +1,36 @@
+{
+  "name": "pypes",
+  "version": "0.1.0",
+  "description": "Agent-ready skills for Pypes — query hiring pipelines, revops primitives, and your team from any coding agent.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pypesdev/pypes-skills.git"
+  },
+  "homepage": "https://docs.pypes.dev",
+  "bugs": {
+    "url": "https://github.com/pypesdev/pypes-skills/issues"
+  },
+  "keywords": [
+    "pypes",
+    "claude",
+    "claude-code",
+    "mcp",
+    "agent",
+    "skills",
+    "hiring",
+    "revops"
+  ],
+  "scripts": {
+    "postinstall": "node postinstall.js",
+    "test": "node scripts/smoke-test.js"
+  },
+  "files": [
+    "CLAUDE.md",
+    "LICENSE",
+    "README.md",
+    "postinstall.js",
+    "skills/**",
+    ".claude-plugin/**"
+  ]
+}

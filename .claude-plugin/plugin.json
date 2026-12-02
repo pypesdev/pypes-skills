@@ -1,0 +1,26 @@
+{
+  "$schema": "https://claude.ai/schemas/plugin.json",
+  "name": "pypes",
+  "version": "0.1.0",
+  "description": "Agent-ready skills for Pypes — hiring pipeline, revops, and team queries from any coding agent.",
+  "author": "Pypes LLC",
+  "homepage": "https://docs.pypes.dev",
+  "repository": "https://github.com/pypesdev/pypes-skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": {
+    "pypes": {
+      "url": "https://api.pypes.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PYPES_API_TOKEN}"
+      }
+    }
+  },
+  "userConfig": {
+    "PYPES_API_TOKEN": {
+      "type": "string",
+      "sensitive": true,
+      "description": "Your Pypes API token — generate one at https://pypes.dev/portal/api-tokens"
+    }
+  }
+}
