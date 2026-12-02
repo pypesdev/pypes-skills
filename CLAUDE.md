@@ -80,6 +80,28 @@ User said…                                          →  skill
 - **Similarity is embedding-based.** `get_similar_jobs` uses a vector index over job
   descriptions — it will surface roles the user hasn't seen yet, which is the whole
   point.
+## Primitives
+
+The documented Pypes primitives (12 across revenue, hiring, team) have canonical
+YAML specs under `primitives/<domain>/<name>.yaml` in this repo. Each carries
+its arguments, when-to-use triggers, freshness guarantee, and a focused agent
+prompt.
+
+Use them two ways:
+
+1. **Reference.** When the user asks about a primitive by name
+   (`revenue.trends`, `hiring.candidate_fit`, …), read the YAML's `prompt` block
+   and execute its workflow.
+2. **Routing extension.** When a user's question doesn't match a skill above
+   but does match a primitive's `when_to_use`, run that primitive's prompt
+   instead of free-handing it.
+
+Full catalog: [primitives/](https://github.com/pypesdev/pypes-skills/tree/main/primitives)
+· [docs.pypes.dev/docs/primitives-revenue](https://docs.pypes.dev/docs/primitives-revenue)
+
+MCP tool naming: dotted name → underscore. `revenue.trends` →
+`mcp__pypes__revenue_trends`.
+
 ## Open source
 
 This skills package is MIT-licensed, hosted at

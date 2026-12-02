@@ -1,0 +1,59 @@
+name: hiring.pipeline_health
+domain: hiring
+status: spec
+version: 0.1.0
+
+description: "Apply → book → show → close rates, per channel (paid, organic, referral, inbound)."
+
+arguments:
+  - name: window
+    type: string
+    required: true
+    example: "30d"
+    description: "Lookback window for the funnel calculation."
+  - name: channels
+    type: array
+    required: false
+    values: ["paid", "organic", "referral", "inbound"]
+    description: "Limit to specific channels. Omit for all."
+  - name: role
+    type: string
+    required: false
+    description: "Filter to a single role."
+
+when_to_use:
+  - "Is our paid channel broken, or is the job spec the problem?"
+  - "What's our apply-to-book rate this quarter?"
+  - "Which hiring channel is converting best for engineers?"
+  - "Where's the biggest drop-off in our hiring funnel?"
+
+data_sources:
+  - hiringfunnel
+
+advisory: false
+freshness: "Within 30 seconds of a candidate advancing a stage."
+
+prompt: |
+  You are answering a hiring-pipeline-health question using the Pypes
+  `hiring.pipeline_health` primitive (`mcp__pypes__hiring_pipeline_health`).
+
+  Workflow:
+  1. Parse the window. "This month" / "this quarter" / "30d" all work.
+  2. If the user named channels or a role, pass them. Default: all channels, all roles.
+  3. Call the tool. Return gives conversion rates at each funnel step, per
+     channel, with sample size.
+  4. Lead with the biggest leak: name the step where conversion is lowest AND
+     where fixing it would move the most absolute candidates (don't optimize
+     a 0.1% step with 10 candidates).
+  5. End with the actionable follow-up: "Want candidate_fit on the ones that
+     booked but didn't show, or role_scorecard to tighten the top of funnel?"
+
+  Do not:
+  - Report conversion rates without sample size. A 50% apply→book on 4 applies
+     is not real.
+  - Compare channels with wildly different volumes head-to-head without
+     flagging it.
+  - Blame the "job spec" or "closer" based on pipeline numbers alone — that
+     needs scorecard + candidate_fit cross-reference.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/hiring/pipeline_health.yaml

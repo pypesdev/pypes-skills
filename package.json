@@ -31,6 +31,7 @@
     "README.md",
     "postinstall.js",
     "skills/**",
+    "primitives/**",
     ".claude-plugin/**"
   ]
 }

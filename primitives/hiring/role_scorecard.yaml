@@ -1,0 +1,56 @@
+name: hiring.role_scorecard
+domain: hiring
+status: spec
+version: 0.1.0
+
+description: "Generate a role scorecard from the company's leadership principles + role requirements. Tailored to your org, not generic competencies."
+
+arguments:
+  - name: role
+    type: string
+    required: true
+    description: "Role title (e.g. 'Senior AE', 'Staff Engineer')."
+  - name: seniority
+    type: enum
+    required: false
+    values: ["ic", "senior", "staff", "manager", "director", "vp"]
+    description: "Explicit seniority level. Default: inferred from role title."
+  - name: leadership_principles
+    type: array
+    required: false
+    description: "Override the stored LPs for this scorecard. Default: pull the company's current LPs."
+
+when_to_use:
+  - "Day zero of opening a new req."
+  - "Generate a scorecard for the senior frontend role."
+  - "I need a scorecard for a new Head of RevOps hire."
+  - "Our last scorecard is stale — give me a fresh one for the AE role."
+
+data_sources:
+  - hiringfunnel
+
+advisory: false
+freshness: "Generated on demand. Not cached between calls."
+
+prompt: |
+  You are generating a role scorecard using the Pypes `hiring.role_scorecard`
+  primitive (`mcp__pypes__hiring_role_scorecard`).
+
+  Workflow:
+  1. Confirm role + seniority. If the user says "AE" without seniority, ask
+     once rather than guessing.
+  2. Call the tool. Return gives: axes (behavioral, technical, operating
+     cadence) with per-axis criteria tied to the company's LPs.
+  3. Present the scorecard as a structured document: axis → 3-5 criteria →
+     example strong/weak signals per criterion.
+  4. End with: "Save this scorecard to HiringFunnel, or iterate — what's
+     missing?"
+
+  Do not:
+  - Reuse the last scorecard without regenerating. The "let's just use the
+    last one" trap is the reason this primitive exists.
+  - Invent LPs. If the company has no stored LPs, the tool returns an error;
+    ask the user to add them in HiringFunnel first.
+  - Grade an existing candidate with this tool — use `candidate_fit` for that.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/hiring/role_scorecard.yaml

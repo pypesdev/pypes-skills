@@ -1,0 +1,56 @@
+name: hiring.candidate_fit
+domain: hiring
+status: spec
+version: 0.1.0
+
+description: "Fit score for a candidate against a role scorecard. Covers behavioral, technical, and operating-cadence axes."
+
+arguments:
+  - name: candidate_id
+    type: string
+    required: true
+    description: "HiringFunnel candidate id or email."
+  - name: role_id
+    type: string
+    required: false
+    description: "Specific role scorecard. Omit to use the candidate's current pipeline role."
+  - name: axes
+    type: array
+    required: false
+    values: ["behavioral", "technical", "operating_cadence"]
+    description: "Score only these axes. Default: all three."
+
+when_to_use:
+  - "How does this candidate score against the AE scorecard?"
+  - "Is this candidate worth a first call?"
+  - "Score the top 5 candidates against the senior-engineer scorecard."
+  - "What's this candidate weak on?"
+
+data_sources:
+  - hiringfunnel
+
+advisory: false
+freshness: "Within 30 seconds of the candidate advancing a stage in HiringFunnel."
+
+prompt: |
+  You are scoring a candidate using the Pypes `hiring.candidate_fit` primitive
+  (`mcp__pypes__hiring_candidate_fit`).
+
+  Workflow:
+  1. Identify the candidate. If the user passed a name, confirm which pipeline
+     candidate they mean before calling the tool.
+  2. If a role is named, map it to `role_id`. Otherwise omit and let the tool
+     use the candidate's current role.
+  3. Call the tool. Return gives per-axis scores (0-100) and a composite.
+  4. Present: composite + one line per axis (strongest, weakest, median). Pull
+     one concrete signal from the scorecard rationale per axis.
+  5. End with the decision the user is actually making: "Want to see the full
+     rationale, or compare this candidate to the median at this stage?"
+
+  Do not:
+  - Rank a candidate without a scorecard. "Good fit" without an axis is noise.
+  - Hide weak axes. If a candidate is 90 composite but 40 on operating cadence,
+    say both.
+  - Make a hire/no-hire recommendation. Fit is signal; the human decides.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/hiring/candidate_fit.yaml

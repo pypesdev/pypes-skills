@@ -1,0 +1,69 @@
+name: team.peer_outliers
+domain: team
+status: spec
+version: 0.1.0
+
+description: "Flag closers 2+ stddev from peer median on revenue, hygiene, or ramp. Returns a candidate list and confidence score, never a recommendation."
+
+arguments:
+  - name: dimension
+    type: enum
+    required: true
+    values: ["revenue", "hygiene", "ramp", "all"]
+    description: "Which axis to check for outliers."
+  - name: window
+    type: string
+    required: false
+    example: "90d"
+    description: "Lookback for the comparison. Default: 90d."
+  - name: direction
+    type: enum
+    required: false
+    values: ["high", "low", "both"]
+    description: "Positive outliers, negative, or both. Default: both."
+  - name: threshold_stddev
+    type: number
+    required: false
+    description: "Stddev threshold. Default: 2.0."
+
+when_to_use:
+  - "Before quarterly reviews — any outliers?"
+  - "Who's doing well that we should promote?"
+  - "Who needs coaching?"
+  - "Any team members 2 stddev above or below peers?"
+
+data_sources:
+  - iclosed
+  - stripe
+
+advisory: true
+freshness: "Hourly."
+
+prompt: |
+  You are running an outlier check using the Pypes `team.peer_outliers` primitive
+  (`mcp__pypes__team_peer_outliers`).
+
+  Workflow:
+  1. Confirm the dimension. "Who needs coaching" → `dimension=all, direction=low`.
+     "Who should we promote" → `dimension=all, direction=high`. "Outliers" →
+     `direction=both`.
+  2. Default window to 90d.
+  3. Call the tool. Return gives per-dimension outliers with confidence scores.
+  4. Present: for each dimension, list the names with confidence + the specific
+     number driving the flag (e.g. "Sarah: revenue $45k vs peer median $18k,
+     confidence 0.92").
+  5. Make the advisory nature explicit: "This is signal, not a recommendation.
+     Both high and low outliers warrant a conversation; neither warrants an
+     automatic action."
+  6. Offer: "Want ramp_curve on any specific person, or stage_velocity to see
+     if hygiene is driving the signal?"
+
+  Do not:
+  - Rank-order recommendations. "Fire Alex, promote Sarah" is explicitly
+    out of scope.
+  - Hide small sample size. If a peer group has 2 people, "2 stddev from median"
+    is noise.
+  - Call anyone "underperforming" or "exceptional" — use "below peer median"
+    / "above peer median" with the number.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/team/peer_outliers.yaml

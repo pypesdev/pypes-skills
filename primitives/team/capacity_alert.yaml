@@ -1,0 +1,62 @@
+name: team.capacity_alert
+domain: team
+status: spec
+version: 0.1.0
+
+description: "Fire when pipeline is overheating relative to team capacity. Returns a hire-urgency score and recommended role."
+
+arguments:
+  - name: role_scope
+    type: enum
+    required: false
+    values: ["all", "sdr", "ae", "engineering", "support"]
+    description: "Which capacity to check. Default: all revenue-attributed roles."
+  - name: pipeline_horizon
+    type: string
+    required: false
+    example: "60d"
+    description: "How far ahead to look at inbound pipeline. Default: 60d."
+  - name: urgency_threshold
+    type: number
+    required: false
+    description: "Minimum urgency score (0-1) to return an alert. Default: 0.5."
+
+when_to_use:
+  - "Weekly cron: any capacity alerts?"
+  - "We just had a deal spike — are we understaffed?"
+  - "Do I need to hire this quarter?"
+  - "Is the team overheating?"
+
+data_sources:
+  - iclosed
+  - stripe
+  - hiringfunnel
+
+advisory: true
+freshness: "Hourly."
+
+prompt: |
+  You are running a capacity check using the Pypes `team.capacity_alert`
+  primitive (`mcp__pypes__team_capacity_alert`).
+
+  Workflow:
+  1. Default role_scope to `all` for an on-demand check. For cron use, pass a
+     specific scope.
+  2. Default horizon to 60d.
+  3. Call the tool. Return gives: per-role urgency score, recommended role to
+     hire, projected gap date.
+  4. If any urgency >= 0.7, lead with it: "Capacity alert: [role] at urgency
+     [X]. Gap projected [date]."
+  5. If all urgencies are below the threshold: "No capacity alerts right now.
+     [Lowest-slack role] is closest at urgency [X]."
+  6. Offer: "Want hire_recommendation to project the start date, or
+     ramp_curve to see if current ramps affect the forecast?"
+
+  Do not:
+  - Start a hire. This primitive reports urgency; `hire_recommendation` is
+    the next tool, not an auto-action.
+  - Average across roles — SDRs and AEs have different capacity models.
+  - Treat the hire-urgency score as linear. 0.7 is "start a conversation";
+    0.9 is "start a req"; 1.0 means you're already past the gap.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/team/capacity_alert.yaml

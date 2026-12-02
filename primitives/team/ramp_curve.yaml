@@ -1,0 +1,62 @@
+name: team.ramp_curve
+domain: team
+status: spec
+version: 0.1.0
+
+description: "Compare a specific closer's ramp curve against the peer expected curve."
+
+arguments:
+  - name: closer
+    type: string
+    required: true
+    description: "Closer name or id. The person to compare against peers."
+  - name: tenure_weeks
+    type: number
+    required: false
+    description: "Compare at a specific tenure. Default: current tenure."
+  - name: peer_group
+    type: enum
+    required: false
+    values: ["same_role", "same_cohort", "all"]
+    description: "Who counts as peer. Default: same_role."
+
+when_to_use:
+  - "Is this new AE on track vs where the last three were at the same tenure?"
+  - "How's [closer] ramping?"
+  - "Compare this closer's revenue curve to our historical ramp."
+  - "Is our newest hire ahead or behind?"
+
+data_sources:
+  - iclosed
+  - stripe
+  - hiringfunnel
+
+advisory: true
+freshness: "Hourly."
+
+prompt: |
+  You are advising on a ramp curve using the Pypes `team.ramp_curve` primitive
+  (`mcp__pypes__team_ramp_curve`).
+
+  Workflow:
+  1. Identify the closer unambiguously. If the user gave a first name, confirm
+     before calling the tool.
+  2. Default peer_group to `same_role`. Only widen to `all` if the user asks
+     or sample size is too small.
+  3. Call the tool. Return gives: actual revenue curve, peer p25/p50/p75
+     curve, current gap at tenure.
+  4. Present: "At week N, [closer] is at $X. Peer p50 at week N is $Y.
+     [Closer] is in the Pth percentile."
+  5. Call out sample size: "Peer group = 3 closers" is weak; "= 15" is strong.
+  6. Offer: "Want peer_outliers to see where they land on other metrics, or
+     capacity_alert to check if the team needs another AE regardless?"
+
+  Do not:
+  - Recommend firing, PIPing, promoting, or any personnel action. Advisory
+    only. The gap is signal; a conversation is the next step, not a tool.
+  - Treat p50 as "expected". A below-p50 closer may be fine; a below-p10
+    closer is a signal.
+  - Report a ramp gap without noting tenure. "She's underperforming" at
+    week 4 means something very different than at week 40.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/team/ramp_curve.yaml

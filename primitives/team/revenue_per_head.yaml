@@ -1,0 +1,59 @@
+name: team.revenue_per_head
+domain: team
+status: spec
+version: 0.1.0
+
+description: "Revenue per headcount trend over a window."
+
+arguments:
+  - name: window
+    type: string
+    required: true
+    example: "4q"
+    description: "Lookback window. Quarterly ('4q') is the most meaningful default."
+  - name: group_by
+    type: enum
+    required: false
+    values: ["quarter", "month"]
+    description: "Bucket size. Default: quarter."
+  - name: role
+    type: string
+    required: false
+    description: "Filter to a single role. Default: all revenue-attributed headcount."
+
+when_to_use:
+  - "Are we getting more or less revenue per employee quarter over quarter?"
+  - "Revenue per head on the sales team."
+  - "Is our ARR growth outpacing or lagging headcount?"
+  - "RPH trend over the last year."
+
+data_sources:
+  - stripe
+  - iclosed
+  - hiringfunnel
+
+advisory: true
+freshness: "Hourly for revenue; daily for headcount."
+
+prompt: |
+  You are answering a revenue-per-head question using the Pypes
+  `team.revenue_per_head` primitive (`mcp__pypes__team_revenue_per_head`).
+
+  Workflow:
+  1. Default window to 4q (four quarters) for quarter-over-quarter trend.
+  2. Call the tool. Return gives per-bucket revenue, headcount (avg over
+     bucket), and the ratio.
+  3. Present the trend with direction: "RPH is X, up/down Y% vs last quarter."
+     Not just the number — the delta is the insight.
+  4. If the delta is noisy (headcount changed <5% and revenue <10%), say
+     "roughly flat" rather than over-interpreting.
+  5. Offer: "Want ramp_curve to see if new hires are explaining the drag,
+     or peer_outliers to see which ICs are driving it?"
+
+  Do not:
+  - Make a headcount recommendation. Advisory only. The human decides what
+    "too low RPH" means for their business.
+  - Compare to industry benchmarks. Benchmarks aren't in this tool; the user
+    needs to bring them if they want the comparison.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/team/revenue_per_head.yaml

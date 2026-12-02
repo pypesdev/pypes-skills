@@ -1,0 +1,54 @@
+name: revenue.pipeline_hygiene
+domain: revenue
+status: spec
+version: 0.1.0
+
+description: "Audit the pipeline for stale deals, duplicate contacts, and mis-staged opportunities."
+
+arguments:
+  - name: stale_days
+    type: number
+    required: false
+    description: "A deal with no activity in N days is flagged stale. Default: 14."
+  - name: scope
+    type: enum
+    required: false
+    values: ["stale", "duplicates", "mis_staged", "all"]
+    description: "Which hygiene check to run. Default: all."
+
+when_to_use:
+  - "Before any leadership review — is our pipeline clean?"
+  - "Any duplicate contacts in GHL and iclosed?"
+  - "What deals should've been closed-lost by now?"
+  - "Pipeline hygiene check."
+
+data_sources:
+  - iclosed
+  - ghl
+  - stripe
+
+advisory: false
+freshness: "Hourly."
+
+prompt: |
+  You are running a pipeline-hygiene audit using the Pypes
+  `revenue.pipeline_hygiene` primitive (`mcp__pypes__revenue_pipeline_hygiene`).
+
+  Workflow:
+  1. If the user named one check ("duplicates", "stale deals"), pass it as
+     `scope`. Otherwise `scope=all`.
+  2. Default `stale_days=14` unless the user gave a number.
+  3. Call the tool. The return groups findings by type: stale, duplicates,
+     mis_staged.
+  4. Summarize counts per bucket. Call out the single most expensive finding
+     (highest-ACV stale deal, duplicate with most touches).
+  5. End with a concrete cleanup action: "Want me to list the stale deals so
+     you can close-lost them, or dump the duplicate pairs?"
+
+  Do not:
+  - Auto-close, auto-merge, or auto-reassign anything. This primitive reports
+    hygiene; the human (or a dedicated action tool) does the cleanup.
+  - Treat "mis-staged" as high-confidence. A deal stuck at proposal for 60
+     days may be a mis-stage OR a slow but real deal. Flag, don't rule.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/revenue/pipeline_hygiene.yaml

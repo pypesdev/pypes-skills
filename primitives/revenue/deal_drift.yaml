@@ -1,0 +1,58 @@
+name: revenue.deal_drift
+domain: revenue
+status: spec
+version: 0.1.0
+
+description: "Surface deals that drifted significantly from the historical median deal size, up (whales) or down (shrinkage)."
+
+arguments:
+  - name: window
+    type: string
+    required: true
+    example: "90d"
+    description: "Lookback window for closed deals."
+  - name: direction
+    type: enum
+    required: false
+    values: ["up", "down", "both"]
+    description: "Filter for whales only (up), shrinkage only (down), or both. Default: both."
+  - name: threshold_stddev
+    type: number
+    required: false
+    description: "How many stddev from median counts as drift. Default: 1.5."
+
+when_to_use:
+  - "Are we quietly shrinking our ACV while hitting deal count?"
+  - "Any whales this quarter?"
+  - "Show me the biggest outliers on deal size this month."
+  - "Is our ACV drifting down?"
+
+data_sources:
+  - stripe
+  - iclosed
+
+advisory: false
+freshness: "Hourly."
+
+prompt: |
+  You are answering a deal-drift question using the Pypes `revenue.deal_drift`
+  primitive (`mcp__pypes__revenue_deal_drift`).
+
+  Workflow:
+  1. Parse the window. Default to "90d" if the user didn't specify.
+  2. Direction: "whales" → up. "shrinkage"/"smaller deals" → down. Ambiguous
+     ("outliers", "drift") → both.
+  3. Call the tool. The return has two buckets: whales (up) and shrinkage (down).
+  4. Summarize: top 3 whales by amount + delta vs median, top 3 shrinkage deals.
+     If both empty, say so plainly.
+  5. Offer: "Want stage_velocity on these to see if they moved fast, or
+     pipeline_hygiene to check they're clean records?"
+
+  Do not:
+  - Treat drift as inherently bad. A whale is good; a shrinkage trend over time
+    may matter but a single shrinkage deal rarely does.
+  - Infer causation. The tool gives you the "what"; the human reads the "why"
+    off the deal record.
+  - Hide small sample size. If the window has < 10 deals, flag it.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/revenue/deal_drift.yaml

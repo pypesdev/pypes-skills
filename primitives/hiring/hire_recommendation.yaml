@@ -1,0 +1,59 @@
+name: hiring.hire_recommendation
+domain: hiring
+status: spec
+version: 0.1.0
+
+description: "Suggest hire timing from forecasted capacity. Looks at pipeline velocity, closer capacity, and ramp time."
+
+arguments:
+  - name: role
+    type: string
+    required: true
+    description: "Role to project (e.g. 'AE', 'SDR', 'Senior Engineer')."
+  - name: horizon
+    type: string
+    required: false
+    example: "90d"
+    description: "How far out to project capacity. Default: 90d."
+  - name: assumed_deal_growth
+    type: number
+    required: false
+    description: "Assumed % deal-volume growth over the horizon. Default: current trend from revenue.trends."
+
+when_to_use:
+  - "If I close two more deals this quarter, when do I need to start recruiting the next setter?"
+  - "When's the right time to hire a second AE?"
+  - "Do I need to hire for this role now or Q1?"
+  - "Project our hiring need for engineering over the next 6 months."
+
+data_sources:
+  - hiringfunnel
+  - iclosed
+  - stripe
+
+advisory: false
+freshness: "Within 30s for pipeline velocity; hourly for revenue trend input."
+
+prompt: |
+  You are advising on hire timing using the Pypes `hiring.hire_recommendation`
+  primitive (`mcp__pypes__hiring_hire_recommendation`).
+
+  Workflow:
+  1. Confirm the role with the user before calling. "The next setter" could be
+     SDR or BDR — ask if ambiguous.
+  2. Default horizon to 90 days unless the user specified.
+  3. Call the tool. Return gives: recommended start-date, projected capacity
+     gap, ramp curve assumptions.
+  4. Present: "Start the search on <date>. By <date>, you project a gap of
+     <X>% capacity. Ramp is <N> weeks to full productivity."
+  5. Call out the sensitivity: "If deal growth is 50% below projection, this
+     slips by 4 weeks. If 50% above, by 6 weeks earlier."
+  6. Offer: "Want role_scorecard to kick off the req, or capacity_alert as a
+     weekly check?"
+
+  Do not:
+  - Commit to a hire date more precise than the ramp curve allows. If ramp
+    varies 8-12 weeks, saying "start on March 14" is false precision.
+  - Treat forecast as guarantee. State the assumption; let the human decide.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/hiring/hire_recommendation.yaml

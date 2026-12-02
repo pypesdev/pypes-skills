@@ -1,0 +1,59 @@
+name: revenue.trends
+domain: revenue
+status: spec
+version: 0.1.0
+
+description: "Pull revenue timeseries across sources for a window."
+
+arguments:
+  - name: window
+    type: string
+    required: true
+    example: "90d"
+    description: "Lookback window. Shorthand (30d, 12w, 6mo) or ISO 8601 date range."
+  - name: group_by
+    type: enum
+    required: true
+    values: ["day", "week", "month"]
+    description: "Bucket size for the timeseries."
+  - name: sources
+    type: array
+    required: false
+    values: ["stripe", "iclosed", "ghl"]
+    description: "Limit to specific sources. Omit for all three."
+
+when_to_use:
+  - "Show me MRR over the last quarter grouped by week."
+  - "Revenue trends for Q3 by source."
+  - "What did we close last month, day by day?"
+  - "How did revenue trend between stripe and iclosed in April?"
+
+data_sources:
+  - stripe
+  - iclosed
+  - ghl
+
+advisory: false
+freshness: "Hourly sync from Stripe and iclosed. GHL via webhook within 60 seconds."
+
+prompt: |
+  You are answering a revenue-trends question using the Pypes `revenue.trends`
+  primitive (MCP tool `mcp__pypes__revenue_trends`).
+
+  Workflow:
+  1. Parse `window` from the user's phrasing. Preserve the exact window — do not
+     round "last 87 days" to 90d without confirming.
+  2. Parse `group_by`. If the user said "day over day" use day. If they said "this
+     quarter" use week. Default to the smallest bucket that produces <= 60 points.
+  3. If the user names sources (e.g. "stripe vs iclosed"), pass them in `sources`.
+     Otherwise omit `sources` to include all three.
+  4. Call the tool. Summarize in three lines: period total, period-over-period
+     delta (if the API returned one), biggest source.
+  5. Offer a next step: "Want to drill into one source, or pivot to deal_drift?"
+
+  Do not:
+  - Rewrite the window to a "cleaner" number.
+  - Dump the full timeseries — the user is in a coding agent, not a BI dashboard.
+  - Combine deduplicated revenue with per-source totals in the same chart.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/revenue/trends.yaml
