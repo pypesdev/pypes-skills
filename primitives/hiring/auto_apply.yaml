@@ -1,0 +1,72 @@
+name: hiring.auto_apply
+domain: hiring
+status: spec
+version: 0.1.0
+
+description: "Queue candidate-authentic-apply runs for a HiringFunnel member. The VA picks jobs from the member's queue that match the configured filters and submits applications that pass the member's blocklist + scorecard."
+
+arguments:
+  - name: member_id
+    type: uuid
+    required: true
+    description: "HiringFunnel member on whose behalf applications are submitted. The caller must have visibility to this member (owner, assigned coach, or the member themselves)."
+  - name: max_per_day
+    type: integer
+    required: false
+    description: "Hard cap on applications submitted per 24h for this member. Default: the member's configured daily cap, usually 20."
+  - name: match_threshold
+    type: number
+    required: false
+    description: "Minimum candidate_fit score (0-100) a job must clear to be considered. Default: 70. Below ~50 the VA is throwing spaghetti; above ~85 you'll apply to almost nothing."
+  - name: dry_run
+    type: boolean
+    required: false
+    description: "When true, returns the ranked plan WITHOUT submitting. Use to preview what today's auto-apply would do before flipping the switch."
+  - name: filters
+    type: object
+    required: false
+    description: "Optional overrides on the member's stored filters: remote_only, min_salary, max_salary, exclude_companies, exclude_keywords. Overrides merge on top of the member's defaults for this run only."
+
+when_to_use:
+  - "Turn on auto-apply for this member at their default threshold."
+  - "Show me what today's auto-apply would submit, dry-run first."
+  - "Pause auto-apply for Jared — don't submit any more for 48 hours."
+  - "Bump the match threshold to 80 and queue a fresh batch."
+
+data_sources:
+  - hiringfunnel
+  - member_resume
+  - member_blocklist
+  - virtual_assistant_runs
+
+advisory: false
+freshness: "Submissions are queued immediately; each run shows up in virtual_assistant_runs with proof-of-apply within ~15 minutes."
+
+prompt: |
+  You are running candidate auto-apply using the Pypes `hiring.auto_apply`
+  primitive (`mcp__pypes__hiring_auto_apply`).
+
+  Workflow:
+  1. Confirm the `member_id`. If the user said "me" or "my account", resolve
+     via pypes.me before calling the tool.
+  2. Default to `dry_run: true` the FIRST time per conversation. Show the
+     ranked plan + per-job fit score + an honest total count. Then ask
+     "ship these?" before the real submit.
+  3. On real submit, call again with `dry_run: false`. Return gives: list
+     of submitted application ids + proof URLs + any skipped jobs with
+     reasons (blocklist hit, over daily cap, fit below threshold).
+  4. If `max_per_day` was hit, say so explicitly — the member set that cap
+     and increasing it silently is a policy violation.
+  5. End with: "Next batch runs at midnight your local time. Pause with
+     `hiring.auto_apply` and dry_run=true, or lower the threshold to see
+     more volume."
+
+  Do not:
+  - Submit without a dry-run preview on first use per conversation. The
+    "I didn't know it would apply to that one" reversal is expensive.
+  - Override filters the user didn't ask to override. If they said "apply
+    to senior roles," don't silently remove their remote_only filter.
+  - Keep submitting past `max_per_day` — the server enforces the cap, but
+    an honest UI message beats a silent clamp.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/hiring/auto_apply.yaml

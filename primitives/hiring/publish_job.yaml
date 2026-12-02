@@ -1,0 +1,78 @@
+name: hiring.publish_job
+domain: hiring
+status: spec
+version: 0.1.0
+
+description: "Post an open requisition from your Pypes org to HiringFunnel's candidate funnel. Writes the job, attaches the role scorecard, and (optionally) mirrors to external boards."
+
+arguments:
+  - name: title
+    type: string
+    required: true
+    description: "Public job title (e.g. 'Senior AE', 'Staff iOS Engineer')."
+  - name: description
+    type: string
+    required: true
+    description: "Job description body. Markdown accepted. Keep to <6k chars; longer bodies are summarized by the candidate-facing surface."
+  - name: role_scorecard_ref
+    type: string
+    required: false
+    description: "ID of a previously-generated hiring.role_scorecard. When present, candidate_fit queries against this req use that scorecard. Default: generated inline from the title."
+  - name: salary_min
+    type: integer
+    required: false
+    description: "Min annual comp in USD. Shown on the candidate-facing page and used by the fit model as a reachability signal."
+  - name: salary_max
+    type: integer
+    required: false
+    description: "Max annual comp in USD. Must be >= salary_min when both provided."
+  - name: location
+    type: string
+    required: false
+    description: "Free-form location string ('Remote US', 'NYC hybrid'). Default: 'Remote'."
+  - name: mirror_to
+    type: array
+    required: false
+    description: "External boards to mirror this req to. Values: 'linkedin', 'indeed', 'ziprecruiter'. Requires the matching integration to be connected on the org."
+
+when_to_use:
+  - "I'm opening a req for a Senior AE, let's post it."
+  - "Publish this job to the HiringFunnel candidate pool."
+  - "Post the role and mirror it to LinkedIn and Indeed."
+
+data_sources:
+  - hiringfunnel
+  - org_integrations
+
+advisory: false
+freshness: "Writes immediately. External-board mirror is async; the mirror status surfaces on hiring.pipeline_health."
+
+prompt: |
+  You are publishing a job using the Pypes `hiring.publish_job` primitive
+  (`mcp__pypes__hiring_publish_job`).
+
+  Workflow:
+  1. Confirm title + a non-empty description. If the user hasn't written
+     one, offer to draft from role + seniority — do NOT silently generate.
+  2. Offer to attach a role scorecard. If none exists, call
+     `hiring.role_scorecard` first and reference the returned id.
+  3. Confirm salary range + location. Missing range is OK but flag that
+     reachability signal will be weaker.
+  4. Confirm `mirror_to` destinations. Each requires an integration;
+     missing integrations get a specific "connect X first" error from
+     the tool — surface that to the user, do not try again silently.
+  5. Call the tool. Return gives: `job_id`, candidate-facing URL, and
+     per-destination mirror status.
+  6. Present the job_id + URL and end with: "Share the URL with the
+     team, or I can run hiring.pipeline_health against it as apps
+     start arriving."
+
+  Do not:
+  - Guess salaries the user didn't specify. Blank is fine; invented is
+    worse than silence.
+  - Reuse an existing job_id to "repost" — publishing the same role
+    again creates a distinct req. Say so explicitly if the user implies
+    re-posting.
+  - Mirror to boards the user didn't name. External posts cost money.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/hiring/publish_job.yaml
