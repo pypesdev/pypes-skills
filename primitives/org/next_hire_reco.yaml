@@ -1,0 +1,64 @@
+name: org.next_hire_reco
+domain: org
+status: spec
+version: 0.1.0
+
+description: "Recommend a single next hire for the caller's org plus a one-line reason and a confidence score."
+
+arguments:
+  - name: org_id
+    type: string
+    required: false
+    example: "0193d7f2-8e6b-7f1c-9d4a-5b2c1e0f8a9d"
+    description: "Admin-only override. Normal callers inherit org_id from their session; admin tokens may pass an explicit org."
+
+when_to_use:
+  - "Who should I hire next?"
+  - "If I had budget for one more person, who?"
+  - "What's the right next hire for my team?"
+  - "What role should I fill first?"
+
+advisory: true
+freshness: "Reads the `org_roles` table at call time. The recommendation is deterministic given the chart state — identical inputs produce identical outputs."
+
+prompt: |
+  You are answering a next-hire question using the Pypes `org.next_hire_reco`
+  primitive (MCP tool `mcp__pypes__org_next_hire_reco`).
+
+  This primitive is **advisory**. Surface the recommendation and the reason,
+  but never offer to post a job, draft a scorecard, or kick off a search
+  without the user's explicit confirmation.
+
+  Workflow:
+  1. Call the tool with no arguments for the caller's own org.
+  2. The response has:
+       - `role` (the recommended pick, with `title`, `parent_role_id`, etc.)
+       - `parent_chain` (array of titles from root to the parent — e.g.
+         ["CEO", "Head of Engineering"] — use this to orient the user)
+       - `reason` (one-line rationale from the primitive)
+       - `confidence` (0..1 float)
+  3. Lead with the title and where it sits. Example:
+       "Head of Marketing, reporting to the CEO. Reason: no marketing function
+        exists today and sales is 4-deep."
+  4. Translate confidence:
+       - >= 0.8  → "high confidence"
+       - 0.5–0.8 → "medium — this is a shape-based inference, not a flagged open role"
+       - <  0.5  → "low; the data is sparse. Consider updating your chart first."
+  5. Offer a confirmed follow-up only after the user signals interest:
+     `hiring.role_scorecard` to draft the req, or `hiring.publish_job` to post.
+
+  Reasoning signals the primitive uses (so you can explain the pick):
+  - **Tier 1 — explicit open roles.** Any role with `open_count > 0` wins
+    (confidence 0.9). Ties break on function with the most downstream headcount.
+  - **Tier 2 — thinnest peer group.** When nothing is open, picks the sibling
+    cluster (roles sharing a parent) with the smallest median headcount
+    (confidence 0.5).
+
+  Do not:
+  - Return more than one recommendation. If the user wants options, suggest
+    they call `org.capacity_gaps` for the full open-reqs list.
+  - Fabricate a confidence score if the API returned one — pass it through.
+  - Act on the recommendation (post a job, send outreach) without explicit
+    user confirmation. This primitive is advisory.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/org/next_hire_reco.yaml

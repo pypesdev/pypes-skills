@@ -1,0 +1,47 @@
+name: org.capacity_gaps
+domain: org
+status: spec
+version: 0.1.0
+
+description: "Flag every role in the org with open_count > 0 — explicitly-marked unfilled requisitions."
+
+arguments:
+  - name: org_id
+    type: string
+    required: false
+    example: "0193d7f2-8e6b-7f1c-9d4a-5b2c1e0f8a9d"
+    description: "Admin-only override. Normal callers inherit org_id from their session; admin tokens may pass an explicit org."
+
+when_to_use:
+  - "What's missing on my team?"
+  - "Where am I thin?"
+  - "Which reqs are open?"
+  - "What roles do I still need to fill?"
+  - "Show me my open requisitions."
+
+advisory: false
+freshness: "Reads the `org_roles` table. `open_count` is a user-maintained field — the primitive surfaces only what the owner has explicitly flagged."
+
+prompt: |
+  You are answering a capacity-gap question using the Pypes `org.capacity_gaps`
+  primitive (MCP tool `mcp__pypes__org_capacity_gaps`).
+
+  Workflow:
+  1. Call the tool with no arguments for the caller's own org.
+  2. The response has `gaps` (array of role objects with `open_count > 0`) and
+     `total_open` (integer sum of open_count across gaps).
+  3. If `total_open == 0`, say so cleanly: "No roles currently flagged open."
+     Offer `org.next_hire_reco` as the follow-up for shape-based thinness.
+  4. Otherwise, group by parent function and list titles. If `open_count` is >
+     1 for a single role (e.g. hiring 3 engineers), surface the count.
+  5. Offer a next step: "Want the recommended next hire, or a scorecard for one
+     of these roles?"
+
+  Do not:
+  - Infer "thin" roles from headcount shape in this primitive. This one only
+    surfaces explicit open flags — route shape-based thinness questions to
+    `org.next_hire_reco`.
+  - Suggest firing or restructuring based on this signal. Capacity gaps are
+    additive — they point to who to hire, not who to remove.
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/org/capacity_gaps.yaml
