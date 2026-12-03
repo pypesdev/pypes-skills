@@ -48,7 +48,7 @@ prompt: |
 
   Workflow:
   1. Confirm the `member_id`. If the user said "me" or "my account", resolve
-     via pypes.me before calling the tool.
+     via pypes_me before calling the tool.
   2. Default to `dry_run: true` the FIRST time per conversation. Show the
      ranked plan + per-job fit score + an honest total count. Then ask
      "ship these?" before the real submit.
