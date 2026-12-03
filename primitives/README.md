@@ -23,14 +23,13 @@ primitives/
 ├── README.md               # this file
 ├── revenue/
 │   ├── trends.yaml
-│   ├── stage_velocity.yaml
-│   ├── deal_drift.yaml
 │   └── pipeline_hygiene.yaml
 ├── hiring/
 │   ├── candidate_fit.yaml
-│   ├── pipeline_health.yaml
 │   ├── hire_recommendation.yaml
-│   └── role_scorecard.yaml
+│   ├── role_scorecard.yaml
+│   ├── publish_job.yaml
+│   └── auto_apply.yaml
 └── team/
     ├── revenue_per_head.yaml
     ├── ramp_curve.yaml

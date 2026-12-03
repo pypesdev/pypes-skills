@@ -55,8 +55,8 @@ prompt: |
   5. Make the advisory nature explicit: "This is signal, not a recommendation.
      Both high and low outliers warrant a conversation; neither warrants an
      automatic action."
-  6. Offer: "Want ramp_curve on any specific person, or stage_velocity to see
-     if hygiene is driving the signal?"
+  6. Offer: "Want ramp_curve on any specific person, or capacity_alert to
+     cross-check whether the team is overheated?"
 
   Do not:
   - Rank-order recommendations. "Fire Alex, promote Sarah" is explicitly

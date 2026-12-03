@@ -91,7 +91,7 @@ Each skill is a `SKILL.md` file with YAML frontmatter + a 1–2 page workflow gu
 
 ## Primitives
 
-Twelve canonical primitive specs in [`primitives/`](./primitives/) — four revenue, four hiring, four team. One YAML per primitive with arguments, when-to-use triggers, freshness guarantee, and a focused agent prompt. Agents can read these directly; contributors can PR the prompts.
+Eleven canonical primitive specs in [`primitives/`](./primitives/) — two revenue, five hiring, four team. One YAML per primitive with arguments, when-to-use triggers, freshness guarantee, and a focused agent prompt. Agents can read these directly; contributors can PR the prompts.
 
 See [`primitives/README.md`](./primitives/README.md) for the schema.
 
@@ -127,9 +127,9 @@ The thesis the roadmap is built on: **the MCP ecosystem has no middle class** ([
 
 ### v0.2 — Breadth over the current surface (Q1 2027)
 
-Finish the primitives catalog. Revenue and team skills alongside the hiring ones. All twelve `primitives/` specs become live MCP tools.
+Finish the primitives catalog. Revenue and team skills alongside the hiring ones. All eleven `primitives/` specs become live MCP tools.
 
-- `revenue_summary`, `list_deals`, `pipeline_health`, `explain_deal_fit`
+- `revenue_summary`, `list_deals`, `explain_deal_fit`
 - `who_is_oncall`, `team_coverage`, `interview_load`, `last_touch`
 - Portability smoke tests promoted from experimental to shipped — Cursor, Codex, Copilot CLI, Gemini CLI
 - Target: **500 weekly npm installs**, 20 external PRs against `primitives/`

@@ -45,7 +45,7 @@ data_sources:
   - org_integrations
 
 advisory: false
-freshness: "Writes immediately. External-board mirror is async; the mirror status surfaces on hiring.pipeline_health."
+freshness: "Writes immediately. External-board mirror is async; the mirror status surfaces on the next hiring.publish_job call against the same job_id."
 
 prompt: |
   You are publishing a job using the Pypes `hiring.publish_job` primitive
@@ -64,8 +64,8 @@ prompt: |
   5. Call the tool. Return gives: `job_id`, candidate-facing URL, and
      per-destination mirror status.
   6. Present the job_id + URL and end with: "Share the URL with the
-     team, or I can run hiring.pipeline_health against it as apps
-     start arriving."
+     team — auto_apply and candidate_fit will light up as applications
+     arrive."
 
   Do not:
   - Guess salaries the user didn't specify. Blank is fine; invented is
