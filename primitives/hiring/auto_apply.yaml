@@ -3,7 +3,7 @@ domain: hiring
 status: spec
 version: 0.1.0
 
-description: "Queue candidate-authentic-apply runs for a HiringFunnel member. The VA picks jobs from the member's queue that match the configured filters and submits applications that pass the member's blocklist + scorecard."
+description: "Queue candidate-authentic-apply runs for a HiringFunnel member. Picks jobs from the member's queue that match the configured filters and submits applications that pass the member's blocklist + scorecard."
 
 arguments:
   - name: member_id
@@ -17,7 +17,7 @@ arguments:
   - name: match_threshold
     type: number
     required: false
-    description: "Minimum candidate_fit score (0-100) a job must clear to be considered. Default: 70. Below ~50 the VA is throwing spaghetti; above ~85 you'll apply to almost nothing."
+    description: "Minimum candidate_fit score (0-100) a job must clear to be considered. Default: 70. Below ~50 you're throwing spaghetti; above ~85 you'll apply to almost nothing."
   - name: dry_run
     type: boolean
     required: false
@@ -37,10 +37,10 @@ data_sources:
   - hiringfunnel
   - member_resume
   - member_blocklist
-  - virtual_assistant_runs
+  - apply_runs
 
 advisory: false
-freshness: "Submissions are queued immediately; each run shows up in virtual_assistant_runs with proof-of-apply within ~15 minutes."
+freshness: "Submissions are queued immediately; each run surfaces in apply_runs with proof-of-apply within ~15 minutes."
 
 prompt: |
   You are running candidate auto-apply using the Pypes `hiring.auto_apply`
@@ -48,7 +48,7 @@ prompt: |
 
   Workflow:
   1. Confirm the `member_id`. If the user said "me" or "my account", resolve
-     via pypes.me before calling the tool.
+     via pypes_me before calling the tool.
   2. Default to `dry_run: true` the FIRST time per conversation. Show the
      ranked plan + per-job fit score + an honest total count. Then ask
      "ship these?" before the real submit.

@@ -84,6 +84,9 @@ export PYPES_API_TOKEN=pyp_...
 | [`review-saved-jobs`](./skills/review-saved-jobs) | List + inspect the user's saved jobs | `list_saved`, `get_job` |
 | [`explain-job-fit`](./skills/explain-job-fit) | Explain why a job was ranked at a given position | `explain_fit`, `get_scoring_criteria` |
 | [`pypes-identity`](./skills/pypes-identity) | Who am I, what tier, what tools can I call | `pypes_me` |
+| [`view-org-chart`](./skills/view-org-chart) | Walk the user's org structure | `org_chart` |
+| [`find-org-capacity-gaps`](./skills/find-org-capacity-gaps) | Flag open requisitions | `org_capacity_gaps` |
+| [`recommend-next-hire`](./skills/recommend-next-hire) | Pick a single next hire + reason + confidence | `org_next_hire_reco` |
 
 Each skill is a `SKILL.md` file with YAML frontmatter + a 1–2 page workflow guide. See [`CLAUDE.md`](./CLAUDE.md) for the routing block the postinstall injects.
 
@@ -91,7 +94,7 @@ Each skill is a `SKILL.md` file with YAML frontmatter + a 1–2 page workflow gu
 
 ## Primitives
 
-Eleven canonical primitive specs in [`primitives/`](./primitives/) — two revenue, five hiring, four team. One YAML per primitive with arguments, when-to-use triggers, freshness guarantee, and a focused agent prompt. Agents can read these directly; contributors can PR the prompts.
+Fourteen canonical primitive specs in [`primitives/`](./primitives/) — two revenue, five hiring, four team, three org. One YAML per primitive with arguments, when-to-use triggers, freshness guarantee, and a focused agent prompt. Agents can read these directly; contributors can PR the prompts.
 
 See [`primitives/README.md`](./primitives/README.md) for the schema.
 
@@ -99,7 +102,7 @@ See [`primitives/README.md`](./primitives/README.md) for the schema.
 
 ## Integrations
 
-Honest status as of **December 2026**. Anything marked planned has a target release; anything else is fiction we are not shipping yet.
+Honest status as of **December 2026**. Anything marked spec is documented and committed-to but not yet wired into the MCP server. The sequencing for the spec rows lives in the [Integration priorities](#integration-priorities) matrix below — no fixed release labels.
 
 | Integration | Status | Notes |
 |---|---|---|
@@ -108,70 +111,68 @@ Honest status as of **December 2026**. Anything marked planned has a target rele
 | Idempotent `CLAUDE.md` routing block | :heavy_check_mark: Shipped | `postinstall.js` injects between `<!-- pypes:start -->` / `<!-- pypes:end -->` markers. |
 | Skills over MCP packaging | :heavy_check_mark: Shipped | Each skill ships its own `SKILL.md` + tool manifest alongside the MCP tools it composes. |
 | Cursor / Codex / Copilot CLI install parity | :hammer_and_wrench: Experimental | Same repo, different entry scripts; smoke-tested against Cursor and Copilot CLI. See [`scripts/`](./scripts/). |
-| Revenue primitives (`list_deals`, `revenue_summary`, …) | :calendar: Planned for v0.2 | Specs in [`primitives/revenue/`](./primitives/revenue/); MCP wiring lands with v0.2. |
-| Team primitives (`who_is_oncall`, `team_coverage`, …) | :calendar: Planned for v0.2 | Specs in [`primitives/team/`](./primitives/team/). |
-| MCP Elicitation for destructive actions | :calendar: Planned for v0.3 | Confirm before `dismiss_queued_job`, `send_outreach`, etc. Tracks the Nov 2026 MCP spec update. |
-| MCP Tasks for long-running work | :calendar: Planned for v0.3 | Background `explain_fit` deep-scoring + batch `get_similar_jobs` across a candidate list. |
-| ATS write-back (Greenhouse, Lever, Ashby) | :calendar: Planned for v0.4 | Enterprise ATS sync — stage moves, scorecards, feedback posting. |
-| Signed + attested skill bundles | :calendar: Planned for v0.4 | `pypes-skills audit` verdict surface; sigstore-signed releases. |
+| Revenue primitives (`revenue.trends`, `revenue.pipeline_hygiene`) | :memo: Spec | YAMLs in [`primitives/revenue/`](./primitives/revenue/); MCP wiring prioritized via the matrix below. |
+| Team primitives (`team.revenue_per_head`, `ramp_curve`, `peer_outliers`, `capacity_alert`) | :memo: Spec | YAMLs in [`primitives/team/`](./primitives/team/). All advisory. |
+| Org primitives (`org.chart`, `org.capacity_gaps`, `org.next_hire_reco`) | :memo: Spec | YAMLs in [`primitives/org/`](./primitives/org/). Reads `org_roles` once wired. |
+| MCP Elicitation for destructive actions | :memo: Spec | Confirm before `dismiss_queued_job`, invite revoke, member removal, any write to shared pipeline state. Tracks the Nov 2026 MCP spec update. |
+| MCP Tasks for long-running work | :memo: Spec | Background `explain_fit` deep-scoring + batch `get_similar_jobs` across a candidate list. |
+| Signed + attested skill bundles | :memo: Spec | `pypes-skills audit` verdict surface; sigstore-signed releases. |
 
-Legend: :heavy_check_mark: shipped • :hammer_and_wrench: experimental • :calendar: planned.
+Legend: :heavy_check_mark: shipped • :hammer_and_wrench: experimental • :memo: spec (sequencing in the priority matrix).
 
 <br>
 
-## Roadmap
+## Integration priorities
 
-Four releases, one per quarter through 2027. Each release is scoped to a theme and ships one or two concrete integrations against it.
+**The thesis.** The MCP ecosystem has two distributions and one lesson. **Stars** form a power law with no middle class — the top 1% hold 47.5% of attention ([dev.to/superplayer606](https://dev.to/superplayer606/12534-mcp-and-agent-skill-repositories-one-conclusion-this-ecosystem-has-no-middle-class-adk)). **Installs** form a longer, deadlier tail — the median MCP server on npm sees **452 monthly installs**, and **52% die within 90 days** ([johal.in Census, 2026-10-20](https://johal.in/mcp-server-census-5250-npm-packages-ranked-by-installs), [fetchlens.ai, 2026](https://fetchlens.ai/research/mcp-server-lifecycle-2026)). 59,603 servers sit in the official registry; October 2026 alone added 16,282 ([dev.to/fast_data_asap](https://dev.to/fast_data_asap/i-counted-every-server-in-the-official-mcp-registry-59603-entries-and-october-alone-added-16282-1jlj)).
 
-The thesis the roadmap is built on: **the MCP ecosystem has no middle class** ([source](https://dev.to/superplayer606/12534-mcp-and-agent-skill-repositories-one-conclusion-this-ecosystem-has-no-middle-class-adk)). The top 1% of servers hold 47.5% of attention; horizontal clones get a median ~58 npm downloads/month. Vertical specialization and portability are the moat. Pypes picks hiring and the revops/team surface around it, and ships for agents that already have a job to do.
+The winners inside that distribution aren't API wrappers — they're **workflow packs**: Vibe Prospecting, Explorium, and Catchr all break out by bundling enrich → score → route, not by exposing one more REST surface ([vibeprospecting](https://www.vibeprospecting.ai/blog/best-mcp-for-account-enrichment-with-intent-2026-top-3-ranked-for-revops), [explorium](https://www.explorium.ai/blog/data-for-gtm/best-mcp-server-for-recruiting-2026-top-3-ranked-for-talent-acquisition/)). So the priority matrix is scored not by "does this tool have an API" but by `Pull × API × Gap × Fit`, where **Gap = no credible MCP server exists for this surface yet**. A tool with an official first-party MCP (HubSpot, Salesforce, Stripe, Apollo, PostHog) is a thin skill target, not a new server. A tool with no server and a usable API is a P0.
 
-### v0.2 — Breadth over the current surface (Q1 2027)
+### Matrix
 
-Finish the primitives catalog. Revenue and team skills alongside the hiring ones. All eleven `primitives/` specs become live MCP tools.
+Each row scored 1–5 on four axes. **Pull** = named demand (forum threads, Zapier installs, hiring/revops incumbency). **API** = write access, auth simplicity (API-key beats OAuth beats SAML), rate-limit sanity. **Gap** = no credible MCP server exists for this surface. **Fit** = alignment with Pypes' hiring + revops vertical. **Tier**: P0 (next build cycle), P1 (after P0 ships), P2 (opportunistic / await pull signal), P3 (explicit no).
 
-- `revenue_summary`, `list_deals`, `explain_deal_fit`
-- `who_is_oncall`, `team_coverage`, `interview_load`, `last_touch`
-- Portability smoke tests promoted from experimental to shipped — Cursor, Codex, Copilot CLI, Gemini CLI
-- Target: **500 weekly npm installs**, 20 external PRs against `primitives/`
+| Integration | Category | Pull | API | Gap | Fit | **Tier** | Notes |
+|---|---|:-:|:-:|:-:|:-:|:-:|---|
+| **Lever** | ATS | 4 | 4 | 5 | 5 | **P0** | 15.6% ATS share, no OSS MCP (only paid StackOne proxy), clean API-key auth — highest gap × lowest risk pick. [Pin 2026](https://www.pin.com/blog/ats-market-share-report/) |
+| **Ashby** | ATS | 4 | 5 | 4 | 5 | **P0** | Best API in the ATS category (module-scoped reads + writes, public OpenAPI). Startup-land incumbent. [Ashby docs](https://developers.ashbyhq.com/reference/authentication) |
+| **DocuSeal** | Contract / sig | 3 | 5 | 5 | 4 | **P0** | OSS, Pypes already self-hosts it, no incumbent MCP. Owns the signed-coaching-contract moment for CJS + HiringFunnel. |
+| **BambooHR** | HRIS | 4 | 5 | 4 | 4 | **P0** | SMB HRIS leader, API-key Basic auth (simplest in the category), no mature MCP yet. [bindbee](https://bindbee.dev/blog/bamboohr-api) |
+| **Pipedrive** | CRM (SMB) | 4 | 4 | 4 | 5 | **P1** | SMB CRM gap; closest cultural fit to iclosed + GHL. No first-party MCP yet. |
+| **Chargebee** | Billing | 3 | 4 | 4 | 4 | **P1** | Subscription lifecycle layer Stripe alone can't answer. No official MCP. Complements the existing `revenue.*` primitives. |
+| **Smartlead** | Outbound (SMB) | 4 | 4 | 4 | 4 | **P1** | SMB cold-outbound winner; feeds `pipeline_hygiene` top-of-funnel. No MCP today. |
+| **Metaview** | Interview ops | 3 | 4 | 5 | 4 | **P1** | Category leader with native scorecard write-back into Greenhouse/Ashby/Gem. Nothing comparable in MCP. [review](https://interviewersignal.com/blog/metaview-review) |
+| **Greenhouse** | ATS | 5 | 4 | 2 | 5 | **P2** | 19% ATS share (biggest). Greenhouse is shipping its own MCP (open beta) — ship *skills* against theirs, don't rebuild the server. [herohunt](https://www.herohunt.ai/blog/best-mcps-for-recruiting-in-2026/) |
+| **Attio** | CRM | 4 | 4 | 3 | 4 | **P2** | Fastest-growing CRM, native Claude/ChatGPT connectors live but no neutral MCP. First-mover window is narrow. |
+| **Apollo** | Enrichment | 4 | 4 | 2 | 4 | **P2** | Official MCP exists but single-maintainer community build ([pulsemcp/inferensys](https://www.pulsemcp.com/servers/inferensys-apollo)). Ship a thin skill; don't rebuild the server. Fills the LinkedIn-is-gated gap. |
+| **Deel** | HRIS (global EOR) | 3 | 4 | 3 | 3 | **P2** | Global EOR leader, clean Bearer auth. Lower hiring overlap than Rippling/Bamboo for our ICP. |
+| **Workable** | ATS | 3 | 3 | 4 | 3 | **P2** | Mid-market long tail; stand up on inbound pull. |
+| **PandaDoc** | Contract / sig | 3 | 4 | 4 | 3 | **P2** | Proposal + sig combo. P2 unless DocuSeal usage pulls us upmarket. |
+| **HubSpot / Salesforce / Zoho** | CRM | 5 | 5 | 1 | 3 | **P3** | Official MCPs live at `mcp.hubspot.com`, Salesforce hosted GA 2026-04-29. Ship skills, not servers. [carly/salesforce](https://www.usecarly.com/blog/salesforce-mcp/) |
+| **Stripe** | Billing | 5 | 5 | 1 | 5 | **P3** | Official MCP (`mcp.stripe.com`, 23 tools). Pypes already consumes it via `revenue.*`. |
+| **PostHog / Mixpanel / Amplitude** | Analytics | 4 | 4 | 1 | 2 | **P3** | All ship official OAuth 2.0 MCP servers. Not our lane. [rybbit](https://rybbit.com/blog/best-analytics-mcp-servers) |
+| **Calendly / Google Calendar / Zoom** | Scheduling / conf. | 5 | 4 | 1 | 4 | **P3** | Calendly official MCP (2026-03), Google Calendar MCP GA (2026-04), Zoom at `mcp.zoom.us`. [Calendly](https://developer.calendly.com/calendly-mcp-server) |
+| **Workday / LinkedIn Recruiter / Beamery** | Enterprise ATS / sourcing | 5 | 1 | 4 | 3 | **P3** | Gated behind partnership programs or ISU licensing. Months-long onboarding for each tenant — wrong ICP for an OSS solo-dev pack. |
+| **Clearbit** | Enrichment | — | — | — | — | **P3** | Dead as a standalone — now HubSpot Breeze Intelligence, gated behind a HubSpot subscription ([datamagnet, 2026](https://www.datamagnet.co/post/clearbit-api-2026/)). |
+| **GitHub / Slack / Notion / Linear / Jira / Google Drive / filesystem / memory / web-fetch** | Horizontal | 5 | 5 | 1 | 1 | **P3** | 5+ competing MCP servers each, and Claude's harness covers the long tail. Don't build another. |
 
-### v0.3 — Agent-shape upgrades (Q2 2027)
+### What P0 looks like next cycle
 
-Adopt the Nov 24 2026 MCP spec additions — Elicitation and Tasks — across every destructive and long-running flow.
+Four skills + three thin MCP adapters, in this order:
 
-- **Elicitation** before: `dismiss_queued_job`, `admin_delete_vas`, any write to shared pipeline state
-- **Tasks** for: batch `explain_fit` across a saved list, deep `get_similar_jobs` crawls, scheduled daily digests
-- Interactive-connector support (MCP Apps) for the pipeline review surface — opens a saved-list grid next to the conversation ([precedent](https://claude.com/resources/articles/interactive-connectors-full-tool))
-- Target: **2,000 weekly npm installs**, first paid-tier conversion
+1. **Lever** — `lever-sync-candidates`, `lever-advance-stage`, `lever-post-feedback`. Thin adapter at `infra/server/mcp/lever/`.
+2. **Ashby** — `ashby-sync-candidates`, `ashby-score-interview`, `ashby-post-offer`. Thin adapter.
+3. **DocuSeal** — `send-coaching-contract`, `check-contract-status`. Reuses the existing internal Pypes DocuSeal client.
+4. **BambooHR** — `who-reports-to-whom-hris` (joins against `org_roles`), `on-leave-this-week`.
 
-### v0.4 — Baseline integrations (Q3 2027)
-
-Ship the integrations developers actually ask for. Prioritized against the 928-issue wishlist study and the Raycast / Zapier install rankings — every top category gets a skill.
-
-- **GitHub** — candidate sourcing from open-source contribution graphs, PR-based "show, don't tell" screening
-- **Linear + Jira** — hiring-pipeline sync; a role is a project
-- **Slack** — pipeline notifications, interview-slot confirmations, `/pypes` slash command
-- **Notion / Confluence** — scorecard templates, interview rubrics, candidate dossiers
-- Each ships as a skill in `skills/`, not a new repo
-- Target: **10,000 weekly npm installs**, first OSS contributor reaching write-access
-
-### v0.5 — Under-served high-pull categories (Q4 2027)
-
-Lean into the three categories the research flagged as highest demand / lowest MCP supply. Pay, people, and proof.
-
-- **Stripe** — billing for the candidate placement itself; named by 11% of all SaaS products ([saastracker](https://saastracker.org/articles/who-owns-the-integration-map)), no dominant MCP
-- **Gmail + Google Calendar** — candidate outreach, interview scheduling, two-way thread sync (currently blocked on the `workspace_managed` adapter work in the main Pypes repo — this slot is the public skill for it)
-- **HubSpot / Salesforce CRM** — candidate ↔ sales lead bridging for consulting placements
-- **Enterprise ATS** — Greenhouse, Lever, Ashby write-back; stage moves, scorecard upload, feedback posting
-- `pypes-skills audit` — a Snyk/Socket-style verdict on any installed skill (SBOM, signature, telemetry declaration). Addresses the "how do I vet an MCP server" gap ([r/ClaudeAI](https://www.reddit.com/r/ClaudeAI/comments/1tnidlo/how_do_you_discover_and_vet_mcp_servers_is_there/))
-- Target: **30,000 weekly npm installs**, first enterprise pilot
+Explicitly not committing to a date. The matrix rescores every quarter — new MCPs ship, APIs change, and the official Greenhouse MCP going GA would flip Greenhouse from P2 to P3 overnight.
 
 ### What we will not build
 
-The research surfaced three categories where new entrants earn ~58 median npm downloads/month because the market is saturated or the problem is better solved in the harness. We are not shipping these:
-
-- **Yet-another-web-fetch.** Covered by Claude's built-in WebFetch and every harness.
-- **Yet-another-memory server.** `server-memory` and Claude's native memory ship by default.
-- **Horizontal MCP marketplaces.** Smithery is a dead runtime, Composio is breach-scarred, Arcade is enterprise-priced. The lane open to us is **vertical and bottom-up**, not a 10,000-tool directory.
+- **Yet-another-web-fetch / memory / filesystem server.** Covered by the harness.
+- **Horizontal MCP marketplaces.** Smithery shut its hosting Oct 31 2026, Composio is breach-scarred (May 2026 — 5,001 GitHub conns leaked), Arcade is enterprise-priced. The lane open to us is **vertical and bottom-up**.
+- **CRM wrappers where an official MCP already exists.** HubSpot, Salesforce, Zoho, Stripe — all shipping. We write skills *against* their MCPs, we don't rebuild the servers.
+- **Gated enterprise APIs on a solo-dev schedule.** Workday ISU, LinkedIn Recruiter partnership, Beamery sales-only — months of onboarding per tenant, wrong-shape for a free MIT pack.
 
 <br>
 
@@ -182,7 +183,7 @@ Versus the shape of today's market (Dec 2026):
 | | Composio | Arcade.dev | Pipedream Connect | Smithery | **pypes-skills** |
 |---|---|---|---|---|---|
 | Positioning | Broadest toolkit | Enterprise per-user auth | Biggest API catalog | Directory only | Vertical + bottom-up |
-| Integrations | 1,500–1,700 toolkits | 7,500–8,000 tools | 3,000+ APIs | 20,756 listed | 7 live, 12 planned |
+| Integrations | 1,500–1,700 toolkits | 7,500–8,000 tools | 3,000+ APIs | 20,756 listed | 7 live, 14 spec |
 | Entry price | $18/seat | $25 + $0.01/call | $99/mo Startup | Free (shut down) | **Free + MIT** |
 | Breach / outage history | May 2026 (5,001 GitHub conns leaked) | — | Acquired by Workday Jan 2027 (roadmap TBD) | Hosting shut Oct 31, 2026 | — |
 | Fit for a solo dev | Low | Low | Low | N/A | **High** |

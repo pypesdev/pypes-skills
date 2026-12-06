@@ -1,0 +1,48 @@
+name: org.chart
+domain: org
+status: spec
+version: 0.1.0
+
+description: "Return every role in the caller's org as nodes plus reports-to edges."
+
+arguments:
+  - name: org_id
+    type: string
+    required: false
+    example: "0193d7f2-8e6b-7f1c-9d4a-5b2c1e0f8a9d"
+    description: "Admin-only override. Normal callers inherit org_id from their session; admin tokens may pass an explicit org to inspect another tenant."
+
+when_to_use:
+  - "What does my org look like?"
+  - "Who reports to whom?"
+  - "Walk me through the team."
+  - "Show me the org chart."
+  - "List the roles on my team."
+
+advisory: false
+freshness: "Reads the `org_roles` table. Admin edits land immediately. Lead-magnet charts are promoted on signup verification (`promoteMapSessionForEmail` in `infra/server/portal_org_promote.go`)."
+
+prompt: |
+  You are answering an org-structure question using the Pypes `org.chart`
+  primitive (MCP tool `mcp__pypes__org_chart`).
+
+  Workflow:
+  1. Call the tool with no arguments for the caller's own org. Only pass
+     `org_id` if the user has admin scope and named a different tenant.
+  2. The response is an array of roles. Each role carries:
+       - `id` (uuid), `extractor_id` (kebab-case stable id from the chart
+         builder), `title`, `person`, `parent_role_id`, `headcount`,
+         `open_count`, `is_contractor`.
+  3. Walk roots-first: any role with `parent_role_id == null` is a root.
+     Indent children under their parent. Prefer two-space indent per level.
+  4. Summarize: total headcount, number of functions (unique roots or L1
+     children), one callout (biggest function, or a notable open role).
+  5. Offer a next step: "Want capacity gaps, or a next-hire recommendation?"
+
+  Do not:
+  - Invent roles, people, or reporting lines the response did not contain.
+  - Flatten the hierarchy to a bulleted list when the user asked "who reports
+    to whom" — preserve the tree shape.
+  - Over-paraphrase titles. "CTO" stays "CTO", not "Chief Technology Officer".
+
+contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/org/chart.yaml

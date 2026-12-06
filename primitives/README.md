@@ -1,10 +1,11 @@
 # Pypes primitives
 
-Twelve headless primitives for revops and hiring. Each primitive is a single YAML
-file in `primitives/<domain>/<name>.yaml`. Think of them as the canonical spec:
-docs read from them, agents consume them, the MCP server implements them.
+Fifteen headless primitives for revops, hiring, and org. Each primitive is a
+single YAML file in `primitives/<domain>/<name>.yaml`. Think of them as the
+canonical spec: docs read from them, agents consume them, the MCP server
+implements them.
 
-**Docs:** [docs.pypes.dev/docs/primitives-revenue](https://docs.pypes.dev/docs/primitives-revenue) · [hiring](https://docs.pypes.dev/docs/primitives-hiring) · [team](https://docs.pypes.dev/docs/primitives-team)
+**Docs:** [docs.pypes.dev/docs/primitives-revenue](https://docs.pypes.dev/docs/primitives-revenue) · [hiring](https://docs.pypes.dev/docs/primitives-hiring) · [team](https://docs.pypes.dev/docs/primitives-team) · [org](https://docs.pypes.dev/docs/primitives-org)
 
 ## Why YAML, not Markdown
 
@@ -30,11 +31,15 @@ primitives/
 │   ├── role_scorecard.yaml
 │   ├── publish_job.yaml
 │   └── auto_apply.yaml
-└── team/
-    ├── revenue_per_head.yaml
-    ├── ramp_curve.yaml
-    ├── peer_outliers.yaml
-    └── capacity_alert.yaml
+├── team/
+│   ├── revenue_per_head.yaml
+│   ├── ramp_curve.yaml
+│   ├── peer_outliers.yaml
+│   └── capacity_alert.yaml
+└── org/
+    ├── chart.yaml
+    ├── capacity_gaps.yaml
+    └── next_hire_reco.yaml
 ```
 
 Primitive name maps to MCP tool name by dot → underscore:
@@ -46,7 +51,7 @@ Every primitive YAML has this shape:
 
 ```yaml
 name: revenue.trends                    # dotted name, domain.verb
-domain: revenue                         # revenue | hiring | team
+domain: revenue                         # revenue | hiring | team | org
 status: spec                            # spec | live
 version: 0.1.0
 
@@ -96,7 +101,7 @@ contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/revenu
 
 - **`status`** — `live` means the MCP server exposes this tool today. `spec`
   means the primitive is documented and committed-to, but the MCP implementation
-  is pending. All 12 are `spec` today; we'll flip them to `live` one by one as
+  is pending. All 15 are `spec` today; we'll flip them to `live` one by one as
   they land in the MCP server.
 - **`advisory: true`** — the primitive returns signal only. Agents must not take
   action (send messages, change records, terminate roles, etc.). All four team
