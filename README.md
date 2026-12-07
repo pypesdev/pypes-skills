@@ -15,7 +15,7 @@
 
 <br>
 
-**pypes-skills** teaches your coding agent how to call live SaaS tools through the [Pypes MCP server](https://api.pypes.dev/mcp) — no REST stubs, no shell wrappers, no copy-pasted API docs. One `npm install`, a token, and your agent can query your hiring pipeline, your revops surface, and your team the same way it reads the filesystem.
+**pypes-skills** teaches your coding agent how to call live SaaS tools through the [Pypes MCP server](https://api.pypes.dev/mcp) — no REST stubs, no shell wrappers, no copy-pasted API docs. One `npm install`, a token, and your agent can query your hiring pipeline, your candidates, and your org chart the same way it reads the filesystem.
 
 It ships as a single npm package and a GitHub-installable skill pack — a `postinstall.js` that injects an idempotent routing block into your project's `CLAUDE.md`, a set of `SKILL.md` workflow guides, and a catalog of primitive specs you can PR against.
 
@@ -27,7 +27,7 @@ It ships as a single npm package and a GitHub-installable skill pack — a `post
 - **Zero wrappers.** Agents call `mcp__pypes__*` directly; the skill is a short workflow guide, not a shell command.
 - **Idempotent install.** `npm install pypes` injects a wrapped routing block into `CLAUDE.md`; reinstalling replaces, uninstalling is a two-line delete, no orphans.
 - **Portable.** Built against the MCP spec, not Claude Code internals — runs in Cursor, Codex, Copilot CLI, and Gemini CLI from the same repo.
-- **Vertical-first.** Hiring, revops, and team primitives are concrete and deterministic. No horizontal grab-bag.
+- **Vertical-first.** Hiring and org primitives lead; revenue + team retained from the earlier scope. Concrete, deterministic, no horizontal grab-bag.
 
 <br>
 
@@ -94,7 +94,7 @@ Each skill is a `SKILL.md` file with YAML frontmatter + a 1–2 page workflow gu
 
 ## Primitives
 
-Fourteen canonical primitive specs in [`primitives/`](./primitives/) — two revenue, five hiring, four team, three org. One YAML per primitive with arguments, when-to-use triggers, freshness guarantee, and a focused agent prompt. Agents can read these directly; contributors can PR the prompts.
+Fourteen canonical primitive specs in [`primitives/`](./primitives/) — hiring and org lead (5 hiring + 3 org), revenue and team retained from the earlier scope (2 revenue + 4 team). One YAML per primitive with arguments, when-to-use triggers, freshness guarantee, and a focused agent prompt. Agents can read these directly; contributors can PR the prompts.
 
 See [`primitives/README.md`](./primitives/README.md) for the schema.
 
@@ -130,7 +130,7 @@ The winners inside that distribution aren't API wrappers — they're **workflow 
 
 ### Matrix
 
-Each row scored 1–5 on four axes. **Pull** = named demand (forum threads, Zapier installs, hiring/revops incumbency). **API** = write access, auth simplicity (API-key beats OAuth beats SAML), rate-limit sanity. **Gap** = no credible MCP server exists for this surface. **Fit** = alignment with Pypes' hiring + revops vertical. **Tier**: P0 (next build cycle), P1 (after P0 ships), P2 (opportunistic / await pull signal), P3 (explicit no).
+Each row scored 1–5 on four axes. **Pull** = named demand (forum threads, Zapier installs, hiring-category incumbency). **API** = write access, auth simplicity (API-key beats OAuth beats SAML), rate-limit sanity. **Gap** = no credible MCP server exists for this surface. **Fit** = alignment with Pypes' hiring + org vertical. **Tier**: P0 (next build cycle), P1 (after P0 ships), P2 (opportunistic / await pull signal), P3 (explicit no).
 
 | Integration | Category | Pull | API | Gap | Fit | **Tier** | Notes |
 |---|---|:-:|:-:|:-:|:-:|:-:|---|
@@ -188,7 +188,7 @@ Versus the shape of today's market (Dec 2026):
 | Breach / outage history | May 2026 (5,001 GitHub conns leaked) | — | Acquired by Workday Jan 2027 (roadmap TBD) | Hosting shut Oct 31, 2026 | — |
 | Fit for a solo dev | Low | Low | Low | N/A | **High** |
 
-**What pypes-skills is for:** a solo founder or in-house eng team that wants their coding agent to have *domain context* — hiring queue, revops pipeline, team coverage — without standing up their own MCP server, learning a new auth model, or paying per call. If you're a Fortune 500 provisioning agents for 5,000 employees, Arcade is better. If you want three skills your coding agent can call for free from a GitHub repo it already trusts, this is it.
+**What pypes-skills is for:** a solo founder or in-house eng team that wants their coding agent to have *domain context* — hiring pipeline, candidate scoring, org chart, next-hire planning — without standing up their own MCP server, learning a new auth model, or paying per call. If you're a Fortune 500 provisioning agents for 5,000 employees, Arcade is better. If you want three skills your coding agent can call for free from a GitHub repo it already trusts, this is it.
 
 Timing: the Nov 24 2026 "Skills over MCP" launch ([Anthropic post](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more)) made SKILL.md + MCP tools a single native shape. 700M monthly MCP SDK downloads, 10,000+ connectors for Claude. pypes-skills is on the right side of that shape.
 
@@ -219,7 +219,7 @@ Contributions welcome — new primitives, new skills, or portability fixes for o
 
 ## Related
 
-- [Pypes — the MCP for revops and hiring](https://pypes.dev/platform)
+- [Pypes — the MCP for your hiring](https://pypes.dev/platform)
 - [Pypes MCP server reference](https://docs.pypes.dev)
 - [Model Context Protocol spec](https://modelcontextprotocol.io)
 - [Claude Code skills docs](https://docs.anthropic.com/en/docs/claude-code/skills)

@@ -1,11 +1,12 @@
 # Pypes primitives
 
-Fifteen headless primitives for revops, hiring, and org. Each primitive is a
-single YAML file in `primitives/<domain>/<name>.yaml`. Think of them as the
-canonical spec: docs read from them, agents consume them, the MCP server
-implements them.
+Fourteen headless primitives. Hiring and org lead the catalog; revenue
+and team are retained from the earlier scope and still ship on the MCP
+server. Each primitive is a single YAML file in
+`primitives/<domain>/<name>.yaml`. Think of them as the canonical spec:
+docs read from them, agents consume them, the MCP server implements them.
 
-**Docs:** [docs.pypes.dev/docs/primitives-revenue](https://docs.pypes.dev/docs/primitives-revenue) · [hiring](https://docs.pypes.dev/docs/primitives-hiring) · [team](https://docs.pypes.dev/docs/primitives-team) · [org](https://docs.pypes.dev/docs/primitives-org)
+**Docs:** [docs.pypes.dev/docs/primitives-hiring](https://docs.pypes.dev/docs/primitives-hiring) · [org](https://docs.pypes.dev/docs/primitives-org) · [revenue](https://docs.pypes.dev/docs/primitives-revenue) · [team](https://docs.pypes.dev/docs/primitives-team)
 
 ## Why YAML, not Markdown
 
@@ -101,7 +102,7 @@ contribute: https://github.com/pypesdev/pypes-skills/blob/main/primitives/revenu
 
 - **`status`** — `live` means the MCP server exposes this tool today. `spec`
   means the primitive is documented and committed-to, but the MCP implementation
-  is pending. All 15 are `spec` today; we'll flip them to `live` one by one as
+  is pending. All 14 are `spec` today; we'll flip them to `live` one by one as
   they land in the MCP server.
 - **`advisory: true`** — the primitive returns signal only. Agents must not take
   action (send messages, change records, terminate roles, etc.). All four team
